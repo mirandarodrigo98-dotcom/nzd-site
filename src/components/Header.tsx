@@ -1,5 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
+import { MenuCelular } from "@/components/MenuCelular";
+
+const AREA_CLIENTE_URL = "https://nzdcontabilidade.app.questorpublico.com.br/";
+
+const itens = [
+  { href: "/", rotulo: "Início" },
+  { href: "/quem-somos", rotulo: "Quem Somos" },
+  { href: "/#solucoes", rotulo: "Soluções" },
+  { href: "/#conteudos", rotulo: "Conteúdos" },
+  { href: "/#contato", rotulo: "Contato" },
+];
 
 export function Header() {
   return (
@@ -7,16 +18,26 @@ export function Header() {
       <Link href="/" className="flex items-center">
         <Image src="/logo.png" alt="NZD Contabilidade" width={140} height={48} className="h-auto w-auto max-h-12" priority />
       </Link>
+
+      {/* Computador e tablet */}
       <nav className="hidden md:flex gap-8 text-sm font-medium text-gray-600">
-        <Link href="/" className="hover:text-nzd-secondary transition-colors">Início</Link>
-        <Link href="/quem-somos" className="hover:text-nzd-secondary transition-colors">Quem Somos</Link>
-        <Link href="/#solucoes" className="hover:text-nzd-secondary transition-colors">Soluções</Link>
-        <Link href="/#conteudos" className="hover:text-nzd-secondary transition-colors">Conteúdos</Link>
-        <Link href="/#contato" className="hover:text-nzd-secondary transition-colors">Contato</Link>
+        {itens.map((item) => (
+          <Link key={item.href} href={item.href} className="hover:text-nzd-secondary transition-colors">
+            {item.rotulo}
+          </Link>
+        ))}
       </nav>
-      <button className="bg-nzd-primary hover:bg-nzd-primary/90 text-white px-5 py-2.5 rounded-md text-sm font-semibold transition-all shadow-sm hover:shadow">
-        <a href="https://nzdcontabilidade.app.questorpublico.com.br/" target="_blank" rel="noopener noreferrer">Área do Cliente</a>
-      </button>
+      <a
+        href={AREA_CLIENTE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hidden md:inline-block bg-nzd-primary hover:bg-nzd-primary/90 text-white px-5 py-2.5 rounded-md text-sm font-semibold transition-all shadow-sm hover:shadow"
+      >
+        Área do Cliente
+      </a>
+
+      {/* Celular */}
+      <MenuCelular itens={itens} areaClienteUrl={AREA_CLIENTE_URL} />
     </header>
   );
 }
