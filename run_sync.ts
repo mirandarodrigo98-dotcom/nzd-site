@@ -1,5 +1,5 @@
-import { sincronizarNoticias } from './src/lib/sincronizarNoticias';
+import { descreverResultado, sincronizarNoticias } from './src/lib/sincronizarNoticias';
 
 sincronizarNoticias()
-  .then((n) => console.log(`${n} novas notícias sincronizadas.`))
+  .then((r) => console.log(descreverResultado(r)))
   .catch(console.error);

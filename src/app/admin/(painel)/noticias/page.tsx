@@ -2,7 +2,9 @@ export const dynamic = 'force-dynamic';
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
-import { ExternalLink, RefreshCw } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import { BotaoSincronizar } from "@/components/admin/BotaoSincronizar";
+import { DIAS_RETENCAO } from "@/lib/sincronizarNoticias";
 
 export default async function AdminNoticias() {
   await requireAdmin();
@@ -14,15 +16,13 @@ export default async function AdminNoticias() {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Últimas Notícias (Robô)</h1>
           <p className="text-gray-600 mt-1">Veja as notícias que o sistema capturou automaticamente.</p>
+          <p className="text-gray-500 text-sm mt-1">Notícias com mais de {DIAS_RETENCAO} dias são excluídas automaticamente a cada sincronização.</p>
         </div>
-        <button className="bg-nzd-secondary hover:bg-nzd-secondary/90 text-white px-5 py-2.5 rounded-md text-sm font-semibold transition-all shadow-sm flex items-center gap-2">
-          <RefreshCw className="w-5 h-5" />
-          Sincronizar Agora
-        </button>
+        <BotaoSincronizar variante="botao" />
       </div>
 
       <div className="grid grid-cols-1 gap-4">

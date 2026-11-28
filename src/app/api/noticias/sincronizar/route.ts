@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { sincronizarNoticias } from '@/lib/sincronizarNoticias';
+import { descreverResultado, sincronizarNoticias } from '@/lib/sincronizarNoticias';
 import { getSession } from '@/lib/session';
 
 // Autorizado se: chamada do Cron da Vercel (Authorization: Bearer CRON_SECRET)
@@ -18,10 +18,11 @@ export async function GET(request: Request) {
   }
 
   try {
-    const noticiasSalvas = await sincronizarNoticias();
+    const resultado = await sincronizarNoticias();
     return NextResponse.json({
       sucesso: true,
-      mensagem: `${noticiasSalvas} novas notícias foram sincronizadas no banco de dados.`
+      ...resultado,
+      mensagem: descreverResultado(resultado),
     });
   } catch (erro) {
     console.error('Erro geral ao sincronizar notícias:', erro);

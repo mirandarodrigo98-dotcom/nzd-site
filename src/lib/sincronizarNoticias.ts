@@ -5,6 +5,12 @@ import * as cheerio from 'cheerio';
 const MAX_POR_FONTE = 3;
 // Quantos links de cada listagem examinar procurando notícias novas
 const MAX_LINKS_EXAMINADOS = 10;
+// Notícias mais antigas que isso (pela data de publicação) são excluídas do banco
+export const DIAS_RETENCAO = 60;
+
+function dataLimite() {
+  return new Date(Date.now() - DIAS_RETENCAO * 24 * 60 * 60 * 1000);
+}
 
 type NoticiaRaspada = {
   titulo: string;
@@ -176,19 +182,42 @@ async function slugUnico(titulo: string) {
   return slug;
 }
 
-// Raspa as fontes e salva as notícias novas. Retorna quantas foram salvas.
-export async function sincronizarNoticias(): Promise<number> {
+export type ResultadoSincronizacao = { salvas: number; excluidas: number };
+
+// Remove do banco as notícias publicadas há mais de DIAS_RETENCAO dias
+export async function excluirNoticiasAntigas(): Promise<number> {
+  const { count } = await prisma.noticia.deleteMany({
+    where: { data_publicacao: { lt: dataLimite() } },
+  });
+  return count;
+}
+
+// Raspa as fontes, salva as notícias novas e exclui as antigas.
+export async function sincronizarNoticias(): Promise<ResultadoSincronizacao> {
   const porFonte = await Promise.all(FONTES.map(rasparFonte));
-  let noticiasSalvas = 0;
+  const limite = dataLimite();
+  let salvas = 0;
   const urlsSalvas = new Set<string>();
 
   for (const noticia of porFonte.flat()) {
     // A mesma notícia pode aparecer em duas listagens (ex.: Tributário e Trabalhista)
     if (urlsSalvas.has(noticia.url_origem)) continue;
     urlsSalvas.add(noticia.url_origem);
+    // Não salva o que já nasceria vencido
+    if (noticia.data_publicacao < limite) continue;
+
     await prisma.noticia.create({ data: { ...noticia, slug: await slugUnico(noticia.titulo) } });
-    noticiasSalvas++;
+    salvas++;
   }
 
-  return noticiasSalvas;
+  const excluidas = await excluirNoticiasAntigas();
+  return { salvas, excluidas };
+}
+
+export function descreverResultado({ salvas, excluidas }: ResultadoSincronizacao) {
+  const partes = [
+    salvas === 1 ? "1 notícia nova salva" : `${salvas} notícias novas salvas`,
+    excluidas === 1 ? `1 notícia com mais de ${DIAS_RETENCAO} dias excluída` : `${excluidas} notícias com mais de ${DIAS_RETENCAO} dias excluídas`,
+  ];
+  return partes.join(" e ") + ".";
 }

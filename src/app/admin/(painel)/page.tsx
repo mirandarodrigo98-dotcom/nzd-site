@@ -2,7 +2,9 @@ export const dynamic = 'force-dynamic';
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
-import { Users, Newspaper, Briefcase, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { Users, Newspaper, Briefcase } from "lucide-react";
+import { BotaoSincronizar } from "@/components/admin/BotaoSincronizar";
 
 export default async function AdminDashboard() {
   await requireAdmin();
@@ -56,21 +58,15 @@ export default async function AdminDashboard() {
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
         <h2 className="text-xl font-bold text-gray-900 mb-6">Ações Rápidas</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <button className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-nzd-primary hover:bg-gray-50 transition-all text-left">
-            <RefreshCw className="w-6 h-6 text-nzd-primary" />
-            <div>
-              <h4 className="font-bold text-gray-900">Forçar Sincronização do Robô</h4>
-              <p className="text-xs text-gray-500">Busca novas notícias na Receita e Contábeis agora mesmo.</p>
-            </div>
-          </button>
+          <BotaoSincronizar variante="card" />
           
-          <button className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-nzd-secondary hover:bg-gray-50 transition-all text-left">
+          <Link href="/admin/servicos/novo" className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-nzd-secondary hover:bg-gray-50 transition-all text-left h-fit">
             <Briefcase className="w-6 h-6 text-nzd-secondary" />
             <div>
               <h4 className="font-bold text-gray-900">Adicionar Novo Serviço</h4>
               <p className="text-xs text-gray-500">Cadastre um novo serviço para aparecer na página inicial.</p>
             </div>
-          </button>
+          </Link>
         </div>
       </div>
     </div>

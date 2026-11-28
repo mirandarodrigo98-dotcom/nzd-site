@@ -1,6 +1,6 @@
-import Link from "next/link";
 import Image from "next/image";
-import { LayoutDashboard, Newspaper, Settings, Briefcase, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { MenuLateral } from "@/components/admin/MenuLateral";
 import { requireAdmin } from "@/lib/auth";
 import { logout } from "../actions";
 
@@ -24,24 +24,7 @@ export default async function AdminLayout({
           <p className="text-gray-400 text-xs mt-1">Painel de Gestão</p>
         </div>
 
-        <nav className="flex-1 py-6 px-4 space-y-2">
-          <Link href="/admin" className="flex items-center gap-3 px-4 py-3 rounded-lg bg-white/10 text-white font-medium transition-colors">
-            <LayoutDashboard className="w-5 h-5 text-nzd-secondary" />
-            Dashboard
-          </Link>
-          <Link href="/admin/servicos" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white transition-colors">
-            <Briefcase className="w-5 h-5" />
-            Serviços
-          </Link>
-          <Link href="/admin/noticias" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white transition-colors">
-            <Newspaper className="w-5 h-5" />
-            Notícias (Robô)
-          </Link>
-          <Link href="/admin/configuracoes" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white transition-colors">
-            <Settings className="w-5 h-5" />
-            Configurações
-          </Link>
-        </nav>
+        <MenuLateral />
 
         <div className="p-4 border-t border-white/10">
           <p className="px-4 pb-3 text-xs text-gray-400 truncate" title={usuario.email}>

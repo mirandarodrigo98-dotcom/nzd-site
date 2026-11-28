@@ -1,26 +1,9 @@
 export const dynamic = 'force-dynamic';
 
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BarChart3, Building2, Calculator, Users, Phone, Mail, Banknote, RefreshCcw, Stethoscope, Scale, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Users } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-
-// Função auxiliar para renderizar o ícone correto baseado no nome salvo no banco
-function renderIcon(iconName: string | null) {
-  const props = { className: "w-8 h-8 text-nzd-secondary" };
-  switch (iconName) {
-    case "BarChart3": return <BarChart3 {...props} />;
-    case "Calculator": return <Calculator {...props} />;
-    case "Users": return <Users {...props} />;
-    case "Building2": return <Building2 {...props} />;
-    case "Banknote": return <Banknote {...props} />;
-    case "RefreshCcw": return <RefreshCcw {...props} />;
-    case "Stethoscope": return <Stethoscope {...props} />;
-    case "Scale": return <Scale {...props} />;
-    default: return <CheckCircle2 {...props} />;
-  }
-}
-
+import { IconeServico } from "@/components/IconeServico";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { HeroCarousel } from "@/components/HeroCarousel";
@@ -96,7 +79,7 @@ export default async function Home() {
                 servicos.map((servico) => (
                   <div key={servico.id} className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 hover:shadow-md hover:border-nzd-secondary/30 transition-all group flex flex-col">
                     <div className="w-16 h-16 bg-nzd-primary/5 rounded-lg flex items-center justify-center mb-6 group-hover:bg-nzd-secondary/10 transition-colors">
-                      {renderIcon(servico.icone)}
+                      <IconeServico nome={servico.icone} />
                     </div>
                     <h3 className="text-xl font-bold text-nzd-primary mb-3">{servico.titulo}</h3>
                     <p className="text-gray-600 text-sm leading-relaxed flex-1">{servico.descricao}</p>
