@@ -22,7 +22,7 @@ import { Revelar } from "@/components/Revelar";
 import { Etiqueta, TituloSecao } from "@/components/TituloSecao";
 import { FaixaDourada } from "@/components/AberturaPagina";
 import { ValorAnimado } from "@/components/ValorAnimado";
-import { buscarIndicadores, mesAno } from "@/lib/indicadores";
+import { buscarIndicadores } from "@/lib/indicadores";
 
 const SEGMENTOS = [
   "MEI",
@@ -155,9 +155,6 @@ export default async function Home() {
                       </div>
                     ))}
                   </dl>
-                  <p className="mt-5 text-xs text-white/40">
-                    Valores processados pela NZD de {mesAno(indicadores.desde)} a {mesAno(indicadores.competencia_referencia)} · atualizados todo mês
-                  </p>
                 </div>
               ) : (
                 <dl className="mt-14 grid grid-cols-3 max-w-lg divide-x divide-white/10 border-t border-white/10 pt-8 surgir" style={{ animationDelay: "400ms" }}>
