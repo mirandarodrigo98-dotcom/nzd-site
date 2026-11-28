@@ -9,7 +9,7 @@ export function Header() {
       </Link>
       <nav className="hidden md:flex gap-8 text-sm font-medium text-gray-600">
         <Link href="/" className="hover:text-nzd-secondary transition-colors">Início</Link>
-        <Link href="/#quem-somos" className="hover:text-nzd-secondary transition-colors">Quem Somos</Link>
+        <Link href="/quem-somos" className="hover:text-nzd-secondary transition-colors">Quem Somos</Link>
         <Link href="/#solucoes" className="hover:text-nzd-secondary transition-colors">Soluções</Link>
         <Link href="/#conteudos" className="hover:text-nzd-secondary transition-colors">Conteúdos</Link>
         <Link href="/#contato" className="hover:text-nzd-secondary transition-colors">Contato</Link>

@@ -30,7 +30,7 @@ export function Footer() {
           <h4 className="text-lg font-bold mb-6 text-white">Navegação</h4>
           <ul className="space-y-3 text-gray-300 text-sm">
             <li><Link href="/" className="hover:text-nzd-secondary transition-colors">Início</Link></li>
-            <li><Link href="/#quem-somos" className="hover:text-nzd-secondary transition-colors">Quem Somos</Link></li>
+            <li><Link href="/quem-somos" className="hover:text-nzd-secondary transition-colors">Quem Somos</Link></li>
             <li><Link href="/#solucoes" className="hover:text-nzd-secondary transition-colors">Nossas Soluções</Link></li>
             <li><Link href="/#conteudos" className="hover:text-nzd-secondary transition-colors">Conteúdos e Notícias</Link></li>
           </ul>
@@ -63,7 +63,7 @@ export function Footer() {
             </li>
             <li className="flex items-center gap-3">
               <Mail className="w-5 h-5 text-nzd-secondary shrink-0" />
-              <span>contato@nzdcontabilidade.com.br</span>
+              <span className="break-all">contato@nzdcontabilidade.com.br</span>
             </li>
           </ul>
         </div>
