@@ -1,159 +1,193 @@
 import { prisma } from '@/lib/prisma';
 import * as cheerio from 'cheerio';
 
-// Função para converter título em slug amigável
-function slugify(text: string) {
-  return text.toString().toLowerCase()
-    .replace(/\s+/g, '-')           // Substitui espaços por -
-    .replace(/[^\w\-]+/g, '')       // Remove caracteres não-alfanuméricos
-    .replace(/\-\-+/g, '-')         // Substitui múltiplos - por um único
-    .replace(/^-+/, '')             // Remove - do início
-    .replace(/-+$/, '');            // Remove - do fim
+// Quantas notícias novas, no máximo, salvar de cada fonte por execução
+const MAX_POR_FONTE = 3;
+// Quantos links de cada listagem examinar procurando notícias novas
+const MAX_LINKS_EXAMINADOS = 10;
+
+type NoticiaRaspada = {
+  titulo: string;
+  resumo: string;
+  conteudo: string;
+  url_origem: string;
+  fonte: string;
+  data_publicacao: Date;
+};
+
+type Fonte = {
+  nome: string;
+  listagem: string;
+  // Extrai da página de listagem os links absolutos das notícias, na ordem em que aparecem
+  extrairLinks: ($: cheerio.CheerioAPI, base: string) => string[];
+  // Extrai título, resumo e parágrafos da página interna da notícia
+  extrairNoticia: ($: cheerio.CheerioAPI) => { titulo: string; resumo: string; paragrafos: string[] };
+};
+
+// Converte título em slug amigável, mantendo as letras acentuadas (á -> a, ç -> c)
+export function slugify(text: string) {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '') // Remove acentos
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '') // Remove o que não for letra, número, espaço ou -
+    .trim()
+    .replace(/[\s-]+/g, '-') // Espaços e hífens repetidos viram um único -
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120)
+    .replace(/-+$/, '');
 }
 
-async function scrapeContabeis(url: string, fonte: string) {
-  try {
-    const res = await fetch(url);
-    const html = await res.text();
-    const $ = cheerio.load(html);
-
-    // Pega o primeiro link real de notícia
-    const links = $('a[href*="noticias/"]').map((i, el) => $(el).attr('href')).get().filter(h => h.length > 15);
-    if (!links.length) {
-      console.log('Nenhum link encontrado em:', url);
-      return null;
-    }
-    let href = links[0];
-    if (!href.startsWith('http')) {
-      href = 'https://www.contabeis.com.br/' + href.replace(/^\//, '');
-    }
-
-    // Busca os dados da página interna da notícia
-    const resInterna = await fetch(href);
-    const htmlInterno = await resInterna.text();
-    const $int = cheerio.load(htmlInterno);
-
-    const titulo = $int('h1').first().text().trim();
-    const resumo = $int('h2.linha-fina').first().text().trim() || $int('.texto p').first().text().trim();
-    
-    // Extrai o conteúdo (pega os parágrafos do artigo)
-    let conteudoHTML = '';
-    $int('.texto p').each((i, el) => {
-      const texto = $int(el).text().trim();
-      if (texto) {
-        conteudoHTML += `<p class="mb-4 text-gray-700 leading-relaxed">${texto}</p>`;
-      }
-    });
-
-    if (!titulo || !conteudoHTML) {
-      console.log('Falha ao pegar titulo ou conteudo:', url, titulo);
-      return null;
-    }
-
-    return {
-      titulo,
-      resumo,
-      conteudo: conteudoHTML,
-      url_origem: href,
-      fonte: fonte,
-      data_publicacao: new Date(),
-    };
-  } catch (error) {
-    console.error(`Erro ao fazer scrape de ${url}:`, error);
-    return null;
-  }
+// Escapa texto para ser inserido com segurança dentro do HTML salvo no banco
+export function escapeHtml(text: string) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-async function scrapeReceita() {
-  try {
-    const url = 'https://www.gov.br/receitafederal/pt-br/assuntos/noticias';
-    const res = await fetch(url);
-    const html = await res.text();
-    const $ = cheerio.load(html);
+function montarConteudo(paragrafos: string[]) {
+  return paragrafos
+    .map((p) => `<p class="mb-4 text-gray-700 leading-relaxed">${escapeHtml(p)}</p>`)
+    .join('');
+}
 
-    // Pega o link da primeira notícia
-    const links = $('a[href*="noticias/2026"]').map((i, el) => $(el).attr('href')).get();
-    if (!links.length) {
-      console.log('Nenhum link encontrado em:', url);
-      return null;
-    }
-
-    const href = links[0];
-
-    // Busca os dados da página interna
-    const resInterna = await fetch(href);
-    const htmlInterno = await resInterna.text();
-    const $int = cheerio.load(htmlInterno);
-
-    const titulo = $int('h1.documentFirstHeading').first().text().trim();
-    const resumo = $int('.documentDescription').first().text().trim();
-    
-    let conteudoHTML = '';
-    $int('#parent-fieldname-text p').each((i, el) => {
-      const texto = $int(el).text().trim();
-      if (texto) {
-        conteudoHTML += `<p class="mb-4 text-gray-700 leading-relaxed">${texto}</p>`;
-      }
-    });
-
-    if (!titulo || !conteudoHTML) {
-      console.log('Falha ao pegar titulo ou conteudo (RFB):', href, titulo);
-      return null;
-    }
-
-    return {
-      titulo,
-      resumo,
-      conteudo: conteudoHTML,
-      url_origem: href,
-      fonte: 'Receita Federal',
-      data_publicacao: new Date(),
-    };
-  } catch (error) {
-    console.error('Erro ao fazer scrape da Receita:', error);
-    return null;
+// Data real de publicação (metatags ou JSON-LD). Se não achar, usa a data atual.
+function extrairDataPublicacao($: cheerio.CheerioAPI): Date {
+  const candidatos = [
+    $('meta[property="article:published_time"]').attr('content'),
+    $('meta[itemprop="datePublished"]').attr('content'),
+    $('meta[name="datePublished"]').attr('content'),
+    $.html().match(/"datePublished"\s*:\s*"([^"]+)"/)?.[1],
+  ];
+  for (const valor of candidatos) {
+    if (!valor) continue;
+    const data = new Date(valor);
+    if (!isNaN(data.getTime())) return data;
   }
+  return new Date();
+}
+
+function unicos(links: string[]) {
+  return [...new Set(links)];
+}
+
+async function baixarHtml(url: string) {
+  const res = await fetch(url, {
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NZDSiteBot/1.0)' },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} em ${url}`);
+  return cheerio.load(await res.text());
+}
+
+const contabeis = (nome: string, listagem: string): Fonte => ({
+  nome,
+  listagem,
+  extrairLinks: ($, base) =>
+    unicos(
+      $('a[href*="noticias/"]')
+        .map((_, el) => $(el).attr('href'))
+        .get()
+        .filter((h) => /noticias\/\d+\/[^/]+/.test(h))
+        // Os links vêm relativos à raiz ("noticias/123/..."), não à página de listagem
+        .map((h) => new URL(h.replace(/^\/?/, '/'), new URL(base).origin).toString())
+    ),
+  extrairNoticia: ($) => ({
+    titulo: $('h1').first().text().trim(),
+    resumo: $('h2.linha-fina').first().text().trim() || $('.texto p').first().text().trim(),
+    paragrafos: $('.texto p').map((_, el) => $(el).text().trim()).get().filter(Boolean),
+  }),
+});
+
+const receita: Fonte = {
+  nome: 'Receita Federal',
+  listagem: 'https://www.gov.br/receitafederal/pt-br/assuntos/noticias',
+  // Qualquer ano (antes estava fixo em 2026): .../noticias/AAAA/mes/titulo
+  extrairLinks: ($, base) =>
+    unicos(
+      $('a[href*="/noticias/"]')
+        .map((_, el) => $(el).attr('href'))
+        .get()
+        .map((h) => new URL(h, base).toString())
+        .filter((h) => /\/assuntos\/noticias\/\d{4}\/[^/]+\/[^/]+/.test(h))
+    ),
+  extrairNoticia: ($) => ({
+    titulo: $('h1.documentFirstHeading').first().text().trim(),
+    resumo: $('.documentDescription').first().text().trim(),
+    paragrafos: $('#parent-fieldname-text p').map((_, el) => $(el).text().trim()).get().filter(Boolean),
+  }),
+};
+
+export const FONTES: Fonte[] = [
+  contabeis('Portal Contábeis - Tributário', 'https://www.contabeis.com.br/conteudo/tributario/'),
+  contabeis('Portal Contábeis - Trabalhista', 'https://www.contabeis.com.br/conteudo/trabalhista/'),
+  receita,
+];
+
+// Busca até MAX_POR_FONTE notícias que ainda não estão no banco
+export async function rasparFonte(fonte: Fonte): Promise<NoticiaRaspada[]> {
+  const novas: NoticiaRaspada[] = [];
+  try {
+    const $lista = await baixarHtml(fonte.listagem);
+    const links = fonte.extrairLinks($lista, fonte.listagem).slice(0, MAX_LINKS_EXAMINADOS);
+    if (!links.length) console.log(`[robô] Nenhum link encontrado em ${fonte.listagem}`);
+
+    for (const url of links) {
+      if (novas.length >= MAX_POR_FONTE) break;
+
+      const jaExiste = await prisma.noticia.findFirst({ where: { url_origem: url }, select: { id: true } });
+      if (jaExiste) continue;
+
+      try {
+        const $art = await baixarHtml(url);
+        const { titulo, resumo, paragrafos } = fonte.extrairNoticia($art);
+        if (!titulo || !paragrafos.length) {
+          console.log(`[robô] Título ou conteúdo não encontrado em ${url}`);
+          continue;
+        }
+        novas.push({
+          titulo,
+          resumo,
+          conteudo: montarConteudo(paragrafos),
+          url_origem: url,
+          fonte: fonte.nome,
+          data_publicacao: extrairDataPublicacao($art),
+        });
+      } catch (erro) {
+        console.error(`[robô] Erro ao ler ${url}:`, erro);
+      }
+    }
+  } catch (erro) {
+    console.error(`[robô] Erro ao ler a listagem ${fonte.listagem}:`, erro);
+  }
+  return novas;
+}
+
+async function slugUnico(titulo: string) {
+  const base = slugify(titulo) || 'noticia';
+  let slug = base;
+  let contador = 1;
+  while (await prisma.noticia.findUnique({ where: { slug }, select: { id: true } })) {
+    slug = `${base}-${contador++}`;
+  }
+  return slug;
 }
 
 // Raspa as fontes e salva as notícias novas. Retorna quantas foram salvas.
 export async function sincronizarNoticias(): Promise<number> {
+  const porFonte = await Promise.all(FONTES.map(rasparFonte));
   let noticiasSalvas = 0;
+  const urlsSalvas = new Set<string>();
 
-  // Fontes para raspar
-  const fontes = [
-    { promessa: scrapeContabeis('https://www.contabeis.com.br/conteudo/tributario/', 'Portal Contábeis - Tributário') },
-    { promessa: scrapeContabeis('https://www.contabeis.com.br/conteudo/trabalhista/', 'Portal Contábeis - Trabalhista') },
-    { promessa: scrapeReceita() }
-  ];
-
-  for (const { promessa } of fontes) {
-    const noticia = await promessa;
-    
-    if (noticia) {
-      // Verifica se a notícia já existe no banco
-      const existe = await prisma.noticia.findFirst({
-        where: { url_origem: noticia.url_origem }
-      });
-
-      if (!existe) {
-        // Garante que o slug seja único
-        const baseSlug = slugify(noticia.titulo);
-        let slug = baseSlug;
-        let counter = 1;
-        while (await prisma.noticia.findUnique({ where: { slug } })) {
-          slug = `${baseSlug}-${counter}`;
-          counter++;
-        }
-
-        await prisma.noticia.create({
-          data: {
-            ...noticia,
-            slug,
-          }
-        });
-        noticiasSalvas++;
-      }
-    }
+  for (const noticia of porFonte.flat()) {
+    // A mesma notícia pode aparecer em duas listagens (ex.: Tributário e Trabalhista)
+    if (urlsSalvas.has(noticia.url_origem)) continue;
+    urlsSalvas.add(noticia.url_origem);
+    await prisma.noticia.create({ data: { ...noticia, slug: await slugUnico(noticia.titulo) } });
+    noticiasSalvas++;
   }
 
   return noticiasSalvas;
