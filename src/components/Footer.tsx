@@ -23,18 +23,18 @@ export function Footer({ fundoTopo = "bg-white" }: { fundoTopo?: string }) {
         <div className={`absolute inset-x-0 top-0 bottom-24 -z-10 ${fundoTopo}`} aria-hidden />
         <Revelar>
           <div className="relative isolate overflow-hidden max-w-7xl mx-auto rounded-[2rem] bg-gradient-to-br from-ouro-500 via-ouro-400 to-ouro-300 px-8 py-14 md:px-16 md:py-20 grid lg:grid-cols-[1.4fr_1fr] gap-10 items-center">
-            <svg aria-hidden className="absolute -right-24 -bottom-24 w-[28rem] h-[28rem] text-verde-900/10" viewBox="0 0 200 200" fill="none">
+            <svg aria-hidden className="absolute -right-24 -bottom-24 w-[28rem] h-[28rem] text-verde-900/10 pointer-events-none" viewBox="0 0 200 200" fill="none">
               <circle cx="100" cy="100" r="99" stroke="currentColor" />
               <circle cx="100" cy="100" r="70" stroke="currentColor" />
               <circle cx="100" cy="100" r="41" stroke="currentColor" />
             </svg>
-            <div>
+            <div className="relative">
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-verde-900/70">Vamos conversar?</p>
               <h2 className="mt-4 font-serif text-4xl md:text-5xl leading-[1.05] tracking-tight text-verde-950 text-balance">
                 Sua empresa merece uma contabilidade que <em className="italic">pensa à frente.</em>
               </h2>
             </div>
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 lg:items-end">
+            <div className="relative flex flex-col sm:flex-row lg:flex-col gap-3 lg:items-end">
               <a
                 href={WHATSAPP_URL}
                 target="_blank"

@@ -48,6 +48,11 @@ body {
 /* ---------- Texturas e fundos ---------- */
 
 /* Grade fina que se apaga nas bordas */
+.fundo-grade,
+.fundo-grade-escura {
+  pointer-events: none; /* enfeite: nunca bloqueia cliques */
+}
+
 .fundo-grade {
   background-image:
     linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),

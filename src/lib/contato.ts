@@ -3,7 +3,7 @@
 export const WHATSAPP_URL =
   "https://wa.me/552430265648?text=Quero%20ser%20cliente.%20Estou%20vindo%20do%20site%20da%20NZD%20Contabilidade";
 
-export const AREA_CLIENTE_URL = "https://nzdcontabilidade.app.questorpublico.com.br/";
+export const AREA_CLIENTE_URL = "https://vision.nzdcontabilidade.com.br/";
 
 export const CONTATO = {
   telefones: ["(24) 3026-5648", "(24) 3337-4865"],
