@@ -21,6 +21,8 @@ import { ContagemReforma } from "@/components/ContagemReforma";
 import { Revelar } from "@/components/Revelar";
 import { Etiqueta, TituloSecao } from "@/components/TituloSecao";
 import { FaixaDourada } from "@/components/AberturaPagina";
+import { ValorAnimado } from "@/components/ValorAnimado";
+import { buscarIndicadores, mesAno } from "@/lib/indicadores";
 
 const SEGMENTOS = [
   "MEI",
@@ -77,9 +79,10 @@ function dataCurta(d: Date) {
 
 export default async function Home() {
   // Puxa as últimas notícias e os serviços cadastrados no banco de dados
-  const [ultimasNoticias, servicos] = await Promise.all([
+  const [ultimasNoticias, servicos, indicadores] = await Promise.all([
     prisma.noticia.findMany({ orderBy: { data_publicacao: 'desc' }, take: 4 }),
     prisma.servico.findMany({ where: { ativo: true }, orderBy: { ordem: 'asc' }, take: 8 }),
+    buscarIndicadores(),
   ]);
   const [destaque, ...demaisNoticias] = ultimasNoticias;
 
@@ -135,20 +138,43 @@ export default async function Home() {
                 </Link>
               </div>
 
-              <dl className="mt-14 grid grid-cols-3 max-w-lg divide-x divide-white/10 border-t border-white/10 pt-8 surgir" style={{ animationDelay: "400ms" }}>
-                <div className="pr-4">
-                  <dt className="text-xs text-white/50 leading-snug">Áreas de atuação</dt>
-                  <dd className="mt-1 font-serif text-3xl text-white">{servicos.length > 0 ? servicos.length : 8}</dd>
+              {indicadores ? (
+                /* Totais do Questor, atualizados todo mês pelo Vision */
+                <div className="mt-14 border-t border-white/10 pt-8 surgir" style={{ animationDelay: "400ms" }}>
+                  <dl className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x divide-white/10 max-w-2xl">
+                    {[
+                      { rotulo: "Faturamento processado", valor: indicadores.faturamento_total },
+                      { rotulo: "Folha de pagamento", valor: indicadores.folha_total },
+                      { rotulo: "Tributos apurados", valor: indicadores.tributos_total },
+                    ].map((item, i) => (
+                      <div key={item.rotulo} className={i === 0 ? "sm:pr-6" : i === 1 ? "sm:px-6" : "sm:pl-6"}>
+                        <dt className="text-xs text-white/50 leading-snug">{item.rotulo}</dt>
+                        <dd className="mt-1 font-serif text-3xl lg:text-[2rem] text-white">
+                          <ValorAnimado valor={item.valor} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="mt-5 text-xs text-white/40">
+                    Valores processados pela NZD de {mesAno(indicadores.desde)} a {mesAno(indicadores.competencia_referencia)} · atualizados todo mês
+                  </p>
                 </div>
-                <div className="px-4">
-                  <dt className="text-xs text-white/50 leading-snug">Estados com atuação pericial</dt>
-                  <dd className="mt-1 font-serif text-3xl text-white">4</dd>
-                </div>
-                <div className="pl-4">
-                  <dt className="text-xs text-white/50 leading-snug">Atendimento</dt>
-                  <dd className="mt-1 font-serif text-3xl text-white">Brasil</dd>
-                </div>
-              </dl>
+              ) : (
+                <dl className="mt-14 grid grid-cols-3 max-w-lg divide-x divide-white/10 border-t border-white/10 pt-8 surgir" style={{ animationDelay: "400ms" }}>
+                  <div className="pr-4">
+                    <dt className="text-xs text-white/50 leading-snug">Áreas de atuação</dt>
+                    <dd className="mt-1 font-serif text-3xl text-white">{servicos.length > 0 ? servicos.length : 8}</dd>
+                  </div>
+                  <div className="px-4">
+                    <dt className="text-xs text-white/50 leading-snug">Estados com atuação pericial</dt>
+                    <dd className="mt-1 font-serif text-3xl text-white">4</dd>
+                  </div>
+                  <div className="pl-4">
+                    <dt className="text-xs text-white/50 leading-snug">Atendimento</dt>
+                    <dd className="mt-1 font-serif text-3xl text-white">Brasil</dd>
+                  </div>
+                </dl>
+              )}
             </div>
 
             <div className="surgir" style={{ animationDelay: "250ms" }}>
