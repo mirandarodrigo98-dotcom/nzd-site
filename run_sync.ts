@@ -1,8 +1,5 @@
-import { GET } from './src/app/api/noticias/sincronizar/route';
+import { sincronizarNoticias } from './src/lib/sincronizarNoticias';
 
-async function run() {
-  const res = await GET();
-  const data = await res.json();
-  console.log(data);
-}
-run();
+sincronizarNoticias()
+  .then((n) => console.log(`${n} novas notícias sincronizadas.`))
+  .catch(console.error);

@@ -26,12 +26,13 @@ export default function LoginAdmin() {
 
       if (res.ok) {
         // Redireciona para o painel em caso de sucesso
-        router.push("/admin");
+        router.replace("/admin");
+        router.refresh();
       } else {
         const data = await res.json();
         setErro(data.erro || "E-mail ou senha incorretos.");
       }
-    } catch (err) {
+    } catch {
       setErro("Erro de conexão. Tente novamente.");
     } finally {
       setCarregando(false);

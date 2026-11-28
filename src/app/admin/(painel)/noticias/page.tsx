@@ -1,9 +1,12 @@
 export const dynamic = 'force-dynamic';
 
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
 import { ExternalLink, RefreshCw } from "lucide-react";
 
 export default async function AdminNoticias() {
+  await requireAdmin();
+
   const noticias = await prisma.noticia.findMany({
     orderBy: { data_publicacao: 'desc' },
     take: 20

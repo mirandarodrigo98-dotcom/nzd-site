@@ -1,9 +1,12 @@
 export const dynamic = 'force-dynamic';
 
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
 import { PlusCircle, Pencil, Trash2 } from "lucide-react";
 
 export default async function AdminServicos() {
+  await requireAdmin();
+
   const servicos = await prisma.servico.findMany({
     orderBy: { ordem: 'asc' }
   });

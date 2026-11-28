@@ -1,9 +1,12 @@
 export const dynamic = 'force-dynamic';
 
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
 import { Users, Newspaper, Briefcase, RefreshCw } from "lucide-react";
 
 export default async function AdminDashboard() {
+  await requireAdmin();
+
   // Busca estatísticas reais do banco de dados
   const totalNoticias = await prisma.noticia.count();
   const totalServicos = await prisma.servico.count();

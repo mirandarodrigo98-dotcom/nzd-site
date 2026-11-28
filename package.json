@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "trocar-senha": "tsx prisma/trocar-senha.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
