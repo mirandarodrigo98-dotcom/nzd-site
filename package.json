@@ -7,7 +7,8 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "trocar-senha": "tsx prisma/trocar-senha.ts"
+    "trocar-senha": "tsx scripts/trocar-senha.ts",
+    "sincronizar": "tsx scripts/sincronizar.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -15,8 +16,7 @@
     "lucide-react": "^1.14.0",
     "next": "16.2.4",
     "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "rss-parser": "^3.13.0"
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
     "@prisma/client": "^5.22.0",

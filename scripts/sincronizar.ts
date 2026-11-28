@@ -1,4 +1,4 @@
-import { descreverResultado, sincronizarNoticias } from './src/lib/sincronizarNoticias';
+import { descreverResultado, sincronizarNoticias } from '../src/lib/sincronizarNoticias';
 
 sincronizarNoticias()
   .then((r) => console.log(descreverResultado(r)))

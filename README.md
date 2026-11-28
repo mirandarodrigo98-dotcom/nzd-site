@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Site NZD Contabilidade
 
-## Getting Started
+Site institucional da NZD Contabilidade com painel administrativo e robô de notícias.
 
-First, run the development server:
+- **Site no ar:** https://nzd-site.vercel.app
+- **Painel:** https://nzd-site.vercel.app/admin
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Tecnologias
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · Prisma 5 + PostgreSQL (Neon) · Hospedagem na Vercel
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estrutura
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Caminho | O que é |
+|---|---|
+| `src/app/page.tsx` | Página inicial (carrossel, Sobre, Soluções, Notícias) |
+| `src/app/quem-somos/` | Página Quem Somos |
+| `src/app/noticias/[slug]/` | Página de cada notícia |
+| `src/app/admin/login/` | Tela de login do painel |
+| `src/app/admin/(painel)/` | Páginas do painel (Dashboard, Serviços, Notícias) |
+| `src/app/admin/actions.ts` | Ações do painel (sincronizar, salvar/excluir serviço, sair) |
+| `src/app/api/noticias/sincronizar/` | Rota chamada pelo Cron da Vercel |
+| `src/lib/sincronizarNoticias.ts` | Robô de notícias (fontes, raspagem, retenção de 60 dias) |
+| `src/lib/session.ts`, `src/lib/auth.ts`, `src/proxy.ts` | Login e proteção do `/admin` |
+| `prisma/` | Esquema do banco e cadastros iniciais |
+| `scripts/` | Comandos de manutenção |
 
-## Learn More
+## Variáveis de ambiente
 
-To learn more about Next.js, take a look at the following resources:
+Ficam no arquivo `.env` (local) e nas configurações do projeto na Vercel. **Nunca** vão para o Git.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variável | Para que serve |
+|---|---|
+| `DATABASE_URL` | Conexão com o banco PostgreSQL (Neon) |
+| `SESSION_SECRET` | Chave que assina o cookie de login do painel (mín. 32 caracteres) |
+| `CRON_SECRET` | Chave que autoriza o Cron da Vercel a rodar o robô |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Comandos
 
-## Deploy on Vercel
+> No PowerShell do Windows, use `npm.cmd` no lugar de `npm`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Comando | O que faz |
+|---|---|
+| `npm.cmd run dev` | Roda o site no computador em http://localhost:3000 |
+| `npm.cmd run build` | Gera a versão de produção (verifica se está tudo certo) |
+| `npm.cmd run lint` | Verifica o código |
+| `npm.cmd run trocar-senha` | Troca a senha de um usuário do painel (a senha não aparece na tela) |
+| `npm.cmd run sincronizar` | Roda o robô de notícias manualmente |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Robô de notícias
+
+- Fontes: Portal Contábeis (Tributário e Trabalhista) e Receita Federal.
+- Roda sozinho nos dias **1 e 15** de cada mês (`vercel.json`), ou na hora pelo botão **Sincronizar Agora** no painel.
+- A cada execução salva até 3 notícias novas por fonte e **exclui as publicadas há mais de 60 dias**.
+
+## Publicação
+
+Todo envio para a branch `main` no GitHub publica automaticamente na Vercel. Para testar antes, envie para outra branch: a Vercel gera uma prévia com endereço próprio.
