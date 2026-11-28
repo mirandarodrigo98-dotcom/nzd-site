@@ -1,26 +1,208 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ============================================================
+   Identidade visual NZD
+   Verde profundo + ouro (cores do logotipo), papel e tinta.
+   ============================================================ */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  /* Cores antigas — continuam valendo (o painel usa) */
   --color-nzd-primary: #004835;
   --color-nzd-secondary: #c48c4d;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  /* Paleta do site */
+  --color-verde-950: #01231b;
+  --color-verde-900: #022e24;
+  --color-verde-800: #033c2f;
+  --color-verde-700: #004835;
+  --color-verde-600: #0b5c46;
+  --color-verde-100: #e3ece8;
+  --color-verde-50: #f1f6f3;
+  --color-ouro-300: #e6c28d;
+  --color-ouro-400: #d9a85f;
+  --color-ouro-500: #cb8e3a;
+  --color-ouro-600: #a87227;
+  --color-papel: #f7f4ee;
+  --color-tinta: #0f1c18;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+html {
+  /* Links para seções (/#solucoes etc.) param abaixo do cabeçalho fixo */
+  scroll-padding-top: 6rem;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-tinta);
 }
 
-/* Links para seções (/#solucoes etc.) param abaixo do cabeçalho fixo */
-html {
-  scroll-padding-top: 6rem;
+::selection {
+  background: var(--color-ouro-300);
+  color: var(--color-verde-900);
 }
+
+/* ---------- Texturas e fundos ---------- */
+
+/* Grade fina que se apaga nas bordas */
+.fundo-grade {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 100%);
+}
+
+.fundo-grade-escura {
+  background-image:
+    linear-gradient(to right, rgb(0 72 53 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 72 53 / 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 20%, transparent 100%);
+}
+
+/* Granulado sutil, dá textura "de papel" às áreas escuras */
+.granulado::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Texto com degradê dourado */
+.texto-ouro {
+  background: linear-gradient(100deg, #f0d3a3 0%, #cb8e3a 45%, #e6c28d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Animações ---------- */
+
+/* Elementos que surgem ao rolar a página */
+.revelar {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.revelar.visivel {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes faixa-rolando {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.faixa-rolando {
+  animation: faixa-rolando 40s linear infinite;
+}
+
+@keyframes flutuar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.flutuar { animation: flutuar 7s ease-in-out infinite; }
+.flutuar-lento { animation: flutuar 9s ease-in-out infinite 1.5s; }
+
+@keyframes crescer-barra {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.barra-grafico {
+  transform-origin: bottom;
+  animation: crescer-barra 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes desenhar-linha {
+  from { stroke-dashoffset: 600; }
+  to { stroke-dashoffset: 0; }
+}
+.linha-grafico {
+  stroke-dasharray: 600;
+  animation: desenhar-linha 2.4s ease-out 0.6s both;
+}
+
+@keyframes pulsar {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.pulsar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: pulsar 2.2s ease-out infinite;
+  z-index: -1;
+}
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.surgir { animation: surgir 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .revelar { opacity: 1; transform: none; transition: none; }
+  .faixa-rolando, .flutuar, .flutuar-lento, .barra-grafico, .linha-grafico, .surgir, .pulsar::before {
+    animation: none;
+  }
+  .linha-grafico { stroke-dasharray: none; }
+}
+
+@media (scripting: none) {
+  .revelar { opacity: 1; transform: none; }
+}
+
+/* ---------- Texto das notícias ---------- */
+
+.conteudo-artigo {
+  font-size: 1.125rem;
+  line-height: 1.85;
+  color: #33413c;
+}
+.conteudo-artigo > * + * { margin-top: 1.25em; }
+.conteudo-artigo h2,
+.conteudo-artigo h3,
+.conteudo-artigo h4 {
+  font-family: var(--font-serif);
+  color: var(--color-verde-800);
+  line-height: 1.25;
+  margin-top: 2em;
+}
+.conteudo-artigo h2 { font-size: 1.75rem; }
+.conteudo-artigo h3 { font-size: 1.4rem; }
+.conteudo-artigo a {
+  color: var(--color-verde-700);
+  text-decoration: underline;
+  text-decoration-color: var(--color-ouro-400);
+  text-underline-offset: 3px;
+}
+.conteudo-artigo a:hover { color: var(--color-ouro-600); }
+.conteudo-artigo ul { list-style: disc; padding-left: 1.4em; }
+.conteudo-artigo ol { list-style: decimal; padding-left: 1.4em; }
+.conteudo-artigo li + li { margin-top: 0.4em; }
+.conteudo-artigo li::marker { color: var(--color-ouro-500); }
+.conteudo-artigo strong { color: var(--color-tinta); }
+.conteudo-artigo blockquote {
+  border-left: 3px solid var(--color-ouro-500);
+  padding-left: 1.25em;
+  font-style: italic;
+  color: #55645e;
+}
+.conteudo-artigo img { border-radius: 0.75rem; max-width: 100%; height: auto; }
+.conteudo-artigo table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.conteudo-artigo th,
+.conteudo-artigo td { border: 1px solid #e3e8e5; padding: 0.6em 0.8em; text-align: left; }
+.conteudo-artigo th { background: var(--color-verde-50); color: var(--color-verde-800); }
+
