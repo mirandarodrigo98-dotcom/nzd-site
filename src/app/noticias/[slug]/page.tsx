@@ -1,4 +1,5 @@
-export const dynamic = 'force-dynamic';
+// Cada notícia é montada na primeira visita e guardada pronta (refeita a cada 1 hora)
+export const revalidate = 3600;
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -12,15 +13,25 @@ import { WHATSAPP_URL } from "@/lib/contato";
 
 type Props = { params: Promise<{ slug: string }> };
 
+export async function generateStaticParams() {
+  return [];
+}
+
 function dataLonga(d: Date) {
   return new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const noticia = await prisma.noticia.findUnique({ where: { slug }, select: { titulo: true, resumo: true } });
-  if (!noticia) return { title: "Notícia não encontrada | NZD Contabilidade" };
-  return { title: `${noticia.titulo} | NZD Contabilidade`, description: noticia.resumo ?? undefined };
+  const noticia = await prisma.noticia.findUnique({ where: { slug }, select: { titulo: true, resumo: true, url_origem: true } });
+  if (!noticia) return { title: "Notícia não encontrada" };
+  return {
+    title: noticia.titulo,
+    description: noticia.resumo ?? undefined,
+    // A notícia é reproduzida de outra fonte: o Google deve dar o crédito à página original
+    alternates: { canonical: noticia.url_origem || `/noticias/${slug}` },
+    openGraph: { type: "article", url: `/noticias/${slug}`, title: noticia.titulo, description: noticia.resumo ?? undefined },
+  };
 }
 
 export default async function NoticiaInterna({ params }: Props) {
@@ -86,7 +97,7 @@ export default async function NoticiaInterna({ params }: Props) {
             <aside className="space-y-6 lg:sticky lg:top-28 self-start">
               <div className="relative isolate overflow-hidden rounded-3xl bg-verde-900 text-white p-8">
                 <div className="absolute inset-0 fundo-grade" aria-hidden />
-                <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-ouro-500/30 blur-[60px]" aria-hidden />
+                <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[radial-gradient(closest-side,var(--color-ouro-500),transparent)] opacity-30" aria-hidden />
                 <MessageCircle className="relative w-8 h-8 text-ouro-400" />
                 <p className="relative mt-5 font-serif text-2xl leading-snug">Ficou com dúvida sobre como isso afeta sua empresa?</p>
                 <p className="relative mt-3 text-sm text-white/60">Nossos especialistas explicam em linguagem simples.</p>

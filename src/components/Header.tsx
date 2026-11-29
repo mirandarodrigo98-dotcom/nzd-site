@@ -27,7 +27,7 @@ export function Header() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         rolou
-          ? "bg-white/90 backdrop-blur-xl shadow-[0_1px_0_rgba(0,72,53,0.08),0_8px_30px_-12px_rgba(0,40,30,0.18)]"
+          ? "bg-white/[0.97] shadow-[0_1px_0_rgba(0,72,53,0.08),0_8px_30px_-12px_rgba(0,40,30,0.18)]"
           : "bg-transparent"
       }`}
     >
@@ -94,7 +94,7 @@ export function Header() {
           className={`hidden lg:inline-flex items-center gap-2 pl-5 pr-4 py-2.5 rounded-full text-sm font-bold transition-all duration-300 ${
             rolou
               ? "bg-verde-700 text-white hover:bg-verde-800 shadow-sm"
-              : "bg-white/10 text-white ring-1 ring-white/25 hover:bg-white hover:text-verde-800 backdrop-blur"
+              : "bg-white/10 text-white ring-1 ring-white/25 hover:bg-white hover:text-verde-800"
           }`}
         >
           Área do Cliente <ArrowUpRight className="w-4 h-4" />

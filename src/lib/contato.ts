@@ -1,5 +1,8 @@
 // Dados de contato usados em várias partes do site — altere aqui e muda em todo lugar.
 
+// Endereço oficial do site (usado pelo Google, mapa do site e compartilhamentos)
+export const SITE_URL = "https://www.nzdcontabilidade.com.br";
+
 export const WHATSAPP_URL =
   "https://wa.me/552430265648?text=Quero%20ser%20cliente.%20Estou%20vindo%20do%20site%20da%20NZD%20Contabilidade";
 

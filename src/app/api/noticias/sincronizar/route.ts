@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { descreverResultado, sincronizarNoticias } from '@/lib/sincronizarNoticias';
 import { getSession } from '@/lib/session';
 
@@ -19,6 +20,8 @@ export async function GET(request: Request) {
 
   try {
     const resultado = await sincronizarNoticias();
+    // Atualiza as páginas guardadas prontas (início e notícias)
+    revalidatePath('/', 'layout');
     return NextResponse.json({
       sucesso: true,
       ...resultado,

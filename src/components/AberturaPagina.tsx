@@ -19,8 +19,8 @@ export function AberturaPagina({
   return (
     <section className="relative isolate overflow-hidden bg-verde-900 text-white granulado">
       <div className="absolute inset-0 fundo-grade" aria-hidden />
-      <div className="absolute -top-40 -right-40 w-[38rem] h-[38rem] rounded-full bg-ouro-500/15 blur-[120px]" aria-hidden />
-      <div className="absolute -bottom-60 -left-40 w-[40rem] h-[40rem] rounded-full bg-verde-600/40 blur-[120px]" aria-hidden />
+      <div className="absolute -top-40 -right-40 w-[38rem] h-[38rem] rounded-full bg-[radial-gradient(closest-side,var(--color-ouro-500),transparent)] opacity-15" aria-hidden />
+      <div className="absolute -bottom-60 -left-40 w-[40rem] h-[40rem] rounded-full bg-[radial-gradient(closest-side,var(--color-verde-600),transparent)] opacity-40" aria-hidden />
       <FaixaDourada />
 
       <div className="relative max-w-7xl mx-auto px-6 md:px-10 pt-36 lg:pt-48 pb-20 lg:pb-28">

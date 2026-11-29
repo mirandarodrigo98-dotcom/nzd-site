@@ -7,10 +7,10 @@ export function PainelIlustrativo() {
   return (
     <div className="relative w-full max-w-[540px] mx-auto aspect-[1/1.72] sm:aspect-[1/1.12]" aria-hidden>
       {/* brilho atrás */}
-      <div className="absolute inset-[12%] rounded-full bg-ouro-500/25 blur-[90px]" />
+      <div className="absolute inset-[12%] rounded-full bg-[radial-gradient(closest-side,var(--color-ouro-500),transparent)] opacity-25" />
 
       {/* Cartão principal */}
-      <div className="absolute inset-x-[4%] top-[2%] rounded-3xl bg-white/[0.07] ring-1 ring-white/15 backdrop-blur-xl shadow-[0_40px_80px_-20px_rgba(0,0,0,0.5)] p-6 md:p-7 flutuar">
+      <div className="absolute inset-x-[4%] top-[2%] rounded-3xl bg-verde-800/80 ring-1 ring-white/15 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.5)] p-6 md:p-7 flutuar">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/50">Relatório gerencial</p>
@@ -81,7 +81,7 @@ export function PainelIlustrativo() {
       </div>
 
       {/* Selo */}
-      <div className="absolute right-0 md:-right-4 -top-4 rounded-2xl bg-verde-950/80 ring-1 ring-ouro-400/30 backdrop-blur px-4 py-3 shadow-2xl flutuar">
+      <div className="absolute right-0 md:-right-4 -top-4 rounded-2xl bg-verde-950/95 ring-1 ring-ouro-400/30 px-4 py-3 shadow-2xl flutuar">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ouro-400">Perfil</p>
         <p className="font-serif text-lg text-white leading-tight">Consultivo</p>
       </div>

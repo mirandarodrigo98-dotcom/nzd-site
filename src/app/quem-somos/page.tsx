@@ -8,9 +8,11 @@ import { Etiqueta, TituloSecao } from "@/components/TituloSecao";
 import { WHATSAPP_URL } from "@/lib/contato";
 
 export const metadata: Metadata = {
-  title: "Quem Somos | NZD Contabilidade",
+  title: "Quem Somos",
   description:
     "Conheça a NZD Contabilidade, escritório de perfil consultivo, e a trajetória de seu diretor e fundador, Rodrigo Pereira de Miranda (CRC/RJ 133713).",
+  alternates: { canonical: "/quem-somos" },
+  openGraph: { url: "/quem-somos", title: "Quem Somos | NZD Contabilidade" },
 };
 
 const VALORES = [
@@ -102,7 +104,7 @@ export default function QuemSomos() {
                 <div className="absolute -inset-3 rounded-[2.25rem] border border-ouro-500/40 translate-x-3 translate-y-3" aria-hidden />
                 <div className="relative isolate aspect-[4/5] rounded-[2rem] overflow-hidden bg-verde-800 text-white granulado">
                   <div className="absolute inset-0 fundo-grade" aria-hidden />
-                  <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-ouro-500/30 blur-[70px]" aria-hidden />
+                  <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[radial-gradient(closest-side,var(--color-ouro-500),transparent)] opacity-30" aria-hidden />
                   <span className="absolute inset-0 grid place-items-center font-serif text-[9rem] leading-none text-white/10 select-none" aria-hidden>RM</span>
                   <div className="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-verde-950/90 to-transparent">
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-ouro-300">Diretor e Fundador</p>

@@ -1,4 +1,8 @@
-export const dynamic = 'force-dynamic';
+// A página fica pronta no servidor e é refeita no máximo a cada 1 hora
+// (ou na hora, quando o painel ou o robô de notícias mudam algo).
+export const revalidate = 3600;
+
+import type { Metadata } from "next";
 
 import Link from "next/link";
 import {
@@ -12,7 +16,7 @@ import {
   Quote,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { AREA_CLIENTE_URL, WHATSAPP_URL } from "@/lib/contato";
+import { AREA_CLIENTE_URL, CONTATO, REDES, SITE_URL, WHATSAPP_URL } from "@/lib/contato";
 import { IconeServico } from "@/components/IconeServico";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -73,6 +77,36 @@ const LINHA_REFORMA = [
   { ano: "2033", titulo: "Novo sistema pleno", texto: "ICMS e ISS deixam de existir. O IVA dual (CBS + IBS) passa a valer integralmente." },
 ];
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+// "Cartão de visitas" para o Google (dados estruturados da empresa)
+const DADOS_EMPRESA = {
+  "@context": "https://schema.org",
+  "@type": "AccountingService",
+  "@id": `${SITE_URL}/#empresa`,
+  name: "NZD Contabilidade",
+  url: SITE_URL,
+  logo: `${SITE_URL}/icon.png`,
+  image: `${SITE_URL}/opengraph-image`,
+  description: "Contabilidade consultiva em Volta Redonda/RJ, com atendimento em todo o Brasil.",
+  telephone: "+55-24-3026-5648",
+  email: CONTATO.email,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Rua Soldado Francisco Alves Rocha, 123 - Santo Agostinho",
+    addressLocality: "Volta Redonda",
+    addressRegion: "RJ",
+    postalCode: "27211-160",
+    addressCountry: "BR",
+  },
+  geo: { "@type": "GeoCoordinates", latitude: -22.565355, longitude: -44.083243 },
+  areaServed: { "@type": "Country", name: "Brasil" },
+  founder: { "@type": "Person", name: "Rodrigo Pereira de Miranda", jobTitle: "Diretor e Fundador" },
+  sameAs: [REDES.instagram, REDES.linkedin, REDES.youtube],
+};
+
 function dataCurta(d: Date) {
   return new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric", timeZone: "America/Sao_Paulo" });
 }
@@ -88,20 +122,24 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col flex-1">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(DADOS_EMPRESA).replace(/</g, "\\u003c") }}
+      />
       <Header />
 
       <main className="flex-1">
         {/* ============ 1. Abertura ============ */}
         <section className="relative isolate overflow-hidden bg-verde-900 text-white granulado">
           <div className="absolute inset-0 fundo-grade" aria-hidden />
-          <div className="absolute -top-48 right-[-10%] w-[44rem] h-[44rem] rounded-full bg-ouro-500/20 blur-[130px]" aria-hidden />
-          <div className="absolute bottom-[-30%] left-[-15%] w-[50rem] h-[50rem] rounded-full bg-verde-600/50 blur-[130px]" aria-hidden />
+          <div className="absolute -top-48 right-[-10%] w-[44rem] h-[44rem] rounded-full bg-[radial-gradient(closest-side,var(--color-ouro-500),transparent)] opacity-20" aria-hidden />
+          <div className="absolute bottom-[-30%] left-[-15%] w-[50rem] h-[50rem] rounded-full bg-[radial-gradient(closest-side,var(--color-verde-600),transparent)] opacity-50" aria-hidden />
           <FaixaDourada />
 
           <div className="relative max-w-7xl mx-auto px-6 md:px-10 pt-36 lg:pt-48 pb-20 lg:pb-28 grid lg:grid-cols-[1.1fr_1fr] gap-16 lg:gap-10 items-center">
             <div>
               <div className="surgir">
-                <span className="inline-flex items-center gap-2.5 rounded-full bg-white/[0.07] ring-1 ring-white/15 pl-1.5 pr-4 py-1.5 text-xs font-semibold text-white/80 backdrop-blur">
+                <span className="inline-flex items-center gap-2.5 rounded-full bg-white/[0.07] ring-1 ring-white/15 pl-1.5 pr-4 py-1.5 text-xs font-semibold text-white/80">
                   <span className="rounded-full bg-ouro-500 text-verde-950 px-2.5 py-0.5 font-bold">2027</span>
                   A Reforma Tributária começa de verdade
                 </span>
@@ -279,7 +317,7 @@ export default async function Home() {
         {/* ============ 4. Reforma Tributária ============ */}
         <section id="reforma" className="relative isolate py-24 lg:py-32 px-6 md:px-10 bg-verde-950 text-white overflow-hidden granulado">
           <div className="absolute inset-0 fundo-grade" aria-hidden />
-          <div className="absolute top-1/3 -right-40 w-[40rem] h-[40rem] rounded-full bg-ouro-500/10 blur-[140px]" aria-hidden />
+          <div className="absolute top-1/3 -right-40 w-[40rem] h-[40rem] rounded-full bg-[radial-gradient(closest-side,var(--color-ouro-500),transparent)] opacity-10" aria-hidden />
 
           <div className="relative max-w-7xl mx-auto">
             <div className="grid lg:grid-cols-[1.1fr_1fr] gap-14 items-end">
@@ -392,7 +430,7 @@ export default async function Home() {
                     className="group relative isolate flex flex-col justify-end h-full min-h-[420px] rounded-3xl overflow-hidden bg-verde-800 text-white p-8 md:p-10"
                   >
                     <div className="absolute inset-0 fundo-grade" aria-hidden />
-                    <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-ouro-500/25 blur-[80px] group-hover:bg-ouro-500/40 transition-colors duration-700" aria-hidden />
+                    <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-[radial-gradient(closest-side,var(--color-ouro-500),transparent)] opacity-25 group-hover:opacity-40 transition-colors duration-700" aria-hidden />
                     <span className="absolute top-8 left-8 md:top-10 md:left-10 inline-flex items-center gap-2 rounded-full bg-ouro-500 text-verde-950 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em]">
                       Destaque
                     </span>
