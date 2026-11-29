@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/noticias/sincronizar",
-      "schedule": "0 0 1,15 * *"
+      "schedule": "0 8 2 * *"
     }
   ]
 }

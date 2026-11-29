@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { deleteSession } from "@/lib/session";
-import { descreverResultado, sincronizarNoticias } from "@/lib/sincronizarNoticias";
+import { atualizacaoMensal } from "@/lib/atualizacaoMensal";
 import { ICONES_SERVICO } from "@/components/IconeServico";
 
 // Toda ação abaixo confere a sessão: Server Actions podem ser chamadas
@@ -23,9 +23,9 @@ export type EstadoSincronizacao = { ok: boolean; mensagem: string } | null;
 export async function sincronizarAgora(): Promise<EstadoSincronizacao> {
   await requireAdmin();
   try {
-    const resultado = await sincronizarNoticias();
+    const { mensagem } = await atualizacaoMensal();
     revalidatePath("/", "layout");
-    return { ok: true, mensagem: descreverResultado(resultado) };
+    return { ok: true, mensagem };
   } catch (erro) {
     console.error("Erro ao sincronizar pelo painel:", erro);
     return { ok: false, mensagem: "Não foi possível sincronizar agora. Tente novamente em alguns minutos." };

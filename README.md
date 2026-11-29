@@ -50,7 +50,8 @@ Ficam no arquivo `.env` (local) e nas configurações do projeto na Vercel. **Nu
 ## Robô de notícias
 
 - Fontes: Portal Contábeis (Tributário e Trabalhista) e Receita Federal.
-- Roda sozinho nos dias **1 e 15** de cada mês (`vercel.json`), ou na hora pelo botão **Sincronizar Agora** no painel.
+- Roda sozinho no **dia 2 de cada mês, às 5h (Brasília)** (`vercel.json`, em UTC: `0 8 2 * *`), ou na hora pelo botão **Sincronizar Agora** no painel.
+- Na mesma hora busca no Vision os totais do Questor (faturamento, folha, tributos) e guarda no banco. Fora disso nenhuma visita busca nada lá fora: o site mostra o que está guardado.
 - A cada execução salva até 3 notícias novas por fonte e **exclui as publicadas há mais de 60 dias**.
 
 ## Publicação

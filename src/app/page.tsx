@@ -1,6 +1,5 @@
-// A página fica pronta no servidor e é refeita no máximo a cada 1 hora
-// (ou na hora, quando o painel ou o robô de notícias mudam algo).
-export const revalidate = 3600;
+// A página fica pronta no servidor e só é refeita quando os dados mudam:
+// na atualização do dia 2 de cada mês ou quando algo é alterado no painel.
 
 import type { Metadata } from "next";
 

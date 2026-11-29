@@ -1,5 +1,4 @@
-// Cada notícia é montada na primeira visita e guardada pronta (refeita a cada 1 hora)
-export const revalidate = 3600;
+// Cada notícia é montada na primeira visita e guardada pronta até a próxima atualização do mês
 
 import type { Metadata } from "next";
 import Link from "next/link";

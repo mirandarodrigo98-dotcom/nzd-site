@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { descreverResultado, sincronizarNoticias } from '@/lib/sincronizarNoticias';
+import { atualizacaoMensal } from '@/lib/atualizacaoMensal';
 import { getSession } from '@/lib/session';
 
 // Autorizado se: chamada do Cron da Vercel (Authorization: Bearer CRON_SECRET)
@@ -19,14 +19,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    const resultado = await sincronizarNoticias();
-    // Atualiza as páginas guardadas prontas (início e notícias)
+    const { noticias, indicadores, mensagem } = await atualizacaoMensal();
+    // Refaz as páginas guardadas prontas (início e notícias) com os dados novos
     revalidatePath('/', 'layout');
-    return NextResponse.json({
-      sucesso: true,
-      ...resultado,
-      mensagem: descreverResultado(resultado),
-    });
+    return NextResponse.json({ sucesso: true, ...noticias, indicadores, mensagem });
   } catch (erro) {
     console.error('Erro geral ao sincronizar notícias:', erro);
     return NextResponse.json(

@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 
 // Totais processados pela NZD, calculados todo mês pelo Vision a partir do Questor.
 const ENDERECO = "https://vision.nzdcontabilidade.com.br/api/publico/indicadores";
-const CHAVE_RESERVA = "indicadores_questor"; // último valor bom, guardado na tabela configuracoes_site
+const CHAVE_RESERVA = "indicadores_questor"; // números guardados na tabela configuracoes_site
 
 export type Indicadores = {
   tributos_total: number;
@@ -25,25 +25,24 @@ function valido(d: unknown): d is Indicadores {
   );
 }
 
-// Busca no Vision (guardando por 1 hora). Se o Vision estiver fora do ar,
-// usa o último valor bom salvo no banco. Se nunca houve valor, devolve null.
-export async function buscarIndicadores(): Promise<Indicadores | null> {
+// Busca os números no Vision e guarda no banco. Roda só no dia 2 de cada mês,
+// às 5h (agendamento em vercel.json), ou pelo botão "Sincronizar" do painel.
+export async function atualizarIndicadores(): Promise<{ ok: boolean; mensagem: string }> {
   try {
-    const resposta = await fetch(ENDERECO, {
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(5000),
-    });
-    if (resposta.ok) {
-      const dados: unknown = await resposta.json();
-      if (valido(dados)) {
-        await guardarReserva(dados);
-        return dados;
-      }
-    }
+    const resposta = await fetch(ENDERECO, { cache: "no-store", signal: AbortSignal.timeout(15000) });
+    if (!resposta.ok) return { ok: false, mensagem: `Vision respondeu ${resposta.status}` };
+    const dados: unknown = await resposta.json();
+    if (!valido(dados)) return { ok: false, mensagem: "Vision enviou dados num formato inesperado" };
+    await guardar(dados);
+    return { ok: true, mensagem: `números do Vision atualizados até ${mesAno(dados.competencia_referencia)}` };
   } catch {
-    // Vision fora do ar ou lento: segue para a reserva
+    return { ok: false, mensagem: "não foi possível falar com o Vision" };
   }
+}
 
+// O site lê só o que está guardado no banco: nenhuma visita chama o Vision.
+// Se nunca houve dado, devolve null (e a página mostra os indicadores antigos).
+export async function buscarIndicadores(): Promise<Indicadores | null> {
   try {
     const salvo = await prisma.configuracaoSite.findUnique({ where: { chave: CHAVE_RESERVA } });
     const dados: unknown = salvo ? JSON.parse(salvo.valor) : null;
@@ -53,27 +52,20 @@ export async function buscarIndicadores(): Promise<Indicadores | null> {
   }
 }
 
-// Só grava no banco quando chega uma atualização nova (uma vez por mês, na prática)
-async function guardarReserva(dados: Indicadores) {
-  try {
-    const salvo = await prisma.configuracaoSite.findUnique({ where: { chave: CHAVE_RESERVA } });
-    if (salvo && salvo.valor.includes(`"atualizado_em":"${dados.atualizado_em}"`)) return;
-    const valor = JSON.stringify({
-      tributos_total: dados.tributos_total,
-      folha_total: dados.folha_total,
-      faturamento_total: dados.faturamento_total,
-      desde: dados.desde,
-      competencia_referencia: dados.competencia_referencia,
-      atualizado_em: dados.atualizado_em,
-    });
-    await prisma.configuracaoSite.upsert({
-      where: { chave: CHAVE_RESERVA },
-      create: { chave: CHAVE_RESERVA, valor },
-      update: { valor },
-    });
-  } catch {
-    // Falha ao guardar a reserva não pode derrubar a página
-  }
+async function guardar(dados: Indicadores) {
+  const valor = JSON.stringify({
+    tributos_total: dados.tributos_total,
+    folha_total: dados.folha_total,
+    faturamento_total: dados.faturamento_total,
+    desde: dados.desde,
+    competencia_referencia: dados.competencia_referencia,
+    atualizado_em: dados.atualizado_em,
+  });
+  await prisma.configuracaoSite.upsert({
+    where: { chave: CHAVE_RESERVA },
+    create: { chave: CHAVE_RESERVA, valor },
+    update: { valor },
+  });
 }
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
