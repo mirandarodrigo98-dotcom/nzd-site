@@ -2,10 +2,17 @@
 
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
-import { excluirServico } from "@/app/admin/actions";
 
 // Exclusão em dois passos (sem janela pop-up do navegador)
-export function BotaoExcluirServico({ id, titulo }: { id: string; titulo: string }) {
+export function BotaoExcluir({
+  id,
+  titulo,
+  excluir,
+}: {
+  id: string;
+  titulo: string;
+  excluir: (dados: FormData) => Promise<void>;
+}) {
   const [confirmando, setConfirmando] = useState(false);
   const [excluindo, iniciar] = useTransition();
 
@@ -33,7 +40,7 @@ export function BotaoExcluirServico({ id, titulo }: { id: string; titulo: string
           iniciar(async () => {
             const dados = new FormData();
             dados.set("id", id);
-            await excluirServico(dados);
+            await excluir(dados);
           })
         }
         className="px-3 py-1 rounded-md bg-red-600 text-white font-semibold hover:bg-red-700 disabled:opacity-50"

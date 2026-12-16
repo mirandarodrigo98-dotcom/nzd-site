@@ -43,6 +43,25 @@ model Servico {
   @@map("servicos")
 }
 
+// Empresas atendidas: o logo aparece na faixa de clientes da página inicial;
+// quem tem mensagem aparece também no carrossel de depoimentos.
+model Cliente {
+  id             String   @id @default(uuid())
+  nome           String
+  logo           Bytes    // imagem já reduzida pelo painel (PNG ou WebP)
+  logo_tipo      String   // image/png ou image/webp
+  logo_versao    Int      @default(1) // muda a cada troca de logo (renova o endereço da imagem)
+  mensagem       String?
+  autor          String?
+  cargo          String?
+  ativo          Boolean  @default(true)
+  ordem          Int      @default(0)
+  criado_em      DateTime @default(now())
+  atualizado_em  DateTime @updatedAt
+
+  @@map("clientes")
+}
+
 model ConfiguracaoSite {
   id             String   @id @default(uuid())
   chave          String   @unique

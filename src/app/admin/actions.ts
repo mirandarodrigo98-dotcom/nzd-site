@@ -79,3 +79,74 @@ export async function excluirServico(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/admin/servicos");
 }
+
+// ---------- Clientes (logos e depoimentos) ----------
+
+export type EstadoCliente = { erro: string } | null;
+
+const TAMANHO_MAXIMO_LOGO = 600 * 1024;
+
+// Confere pelo conteúdo do arquivo (não pelo nome) se é mesmo PNG ou WebP
+function tipoDaImagem(bytes: Buffer): string | null {
+  if (bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (bytes.toString("latin1", 0, 4) === "RIFF" && bytes.toString("latin1", 8, 12) === "WEBP") return "image/webp";
+  return null;
+}
+
+export async function salvarCliente(_anterior: EstadoCliente, formData: FormData): Promise<EstadoCliente> {
+  await requireAdmin();
+
+  const id = String(formData.get("id") ?? "");
+  const nome = String(formData.get("nome") ?? "").trim();
+  const mensagem = String(formData.get("mensagem") ?? "").trim() || null;
+  const autor = String(formData.get("autor") ?? "").trim() || null;
+  const cargo = String(formData.get("cargo") ?? "").trim() || null;
+  const ordem = Number.parseInt(String(formData.get("ordem") ?? "0"), 10);
+  const ativo = formData.get("ativo") === "on";
+  const arquivo = formData.get("logo");
+
+  if (!nome) return { erro: "Informe o nome da empresa." };
+  if (nome.length > 80) return { erro: "O nome da empresa deve ter no máximo 80 caracteres." };
+  if (mensagem && mensagem.length > 600) return { erro: "A mensagem deve ter no máximo 600 caracteres." };
+  if (mensagem && !autor) return { erro: "Informe o nome de quem deu o depoimento." };
+  if (autor && autor.length > 80) return { erro: "O nome da pessoa deve ter no máximo 80 caracteres." };
+  if (cargo && cargo.length > 80) return { erro: "O cargo deve ter no máximo 80 caracteres." };
+  if (!Number.isFinite(ordem) || ordem < 0 || ordem > 999) return { erro: "A ordem deve ser um número entre 0 e 999." };
+
+  let logo: { logo: Buffer; logo_tipo: string } | null = null;
+  if (arquivo instanceof File && arquivo.size > 0) {
+    if (arquivo.size > TAMANHO_MAXIMO_LOGO) return { erro: "O logo ficou muito pesado. Tente outra imagem." };
+    const bytes = Buffer.from(await arquivo.arrayBuffer());
+    const logo_tipo = tipoDaImagem(bytes);
+    if (!logo_tipo) return { erro: "Não foi possível ler o logo. Use uma imagem PNG, JPG, WebP ou SVG." };
+    logo = { logo: bytes, logo_tipo };
+  }
+
+  const dados = { nome, mensagem, autor, cargo, ordem, ativo };
+
+  if (id) {
+    const existe = await prisma.cliente.findUnique({ where: { id }, select: { id: true } });
+    if (!existe) return { erro: "Este cliente não existe mais." };
+    await prisma.cliente.update({
+      where: { id },
+      data: logo ? { ...dados, ...logo, logo_versao: { increment: 1 } } : dados,
+    });
+  } else {
+    if (!logo) return { erro: "Escolha o logo da empresa." };
+    await prisma.cliente.create({ data: { ...dados, ...logo } });
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin/clientes");
+  redirect("/admin/clientes");
+}
+
+export async function excluirCliente(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (id) {
+    await prisma.cliente.deleteMany({ where: { id } });
+  }
+  revalidatePath("/");
+  revalidatePath("/admin/clientes");
+}

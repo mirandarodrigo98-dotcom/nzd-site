@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
-import { Users, Newspaper, Briefcase } from "lucide-react";
+import { Users, Newspaper, Briefcase, Handshake } from "lucide-react";
 import { BotaoSincronizar } from "@/components/admin/BotaoSincronizar";
 
 export default async function AdminDashboard() {
@@ -65,6 +65,14 @@ export default async function AdminDashboard() {
             <div>
               <h4 className="font-bold text-gray-900">Adicionar Novo Serviço</h4>
               <p className="text-xs text-gray-500">Cadastre um novo serviço para aparecer na página inicial.</p>
+            </div>
+          </Link>
+
+          <Link href="/admin/clientes" className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-nzd-secondary hover:bg-gray-50 transition-all text-left h-fit">
+            <Handshake className="w-6 h-6 text-nzd-secondary" />
+            <div>
+              <h4 className="font-bold text-gray-900">Clientes e Depoimentos</h4>
+              <p className="text-xs text-gray-500">Cadastre logos e mensagens de clientes para a página inicial.</p>
             </div>
           </Link>
         </div>

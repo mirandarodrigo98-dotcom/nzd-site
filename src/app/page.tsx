@@ -26,6 +26,9 @@ import { Etiqueta, TituloSecao } from "@/components/TituloSecao";
 import { FaixaDourada } from "@/components/AberturaPagina";
 import { ValorAnimado } from "@/components/ValorAnimado";
 import { buscarIndicadores } from "@/lib/indicadores";
+import { enderecoLogo } from "@/lib/clientes";
+import { CarrosselDepoimentos } from "@/components/CarrosselDepoimentos";
+import { FaixaClientes } from "@/components/FaixaClientes";
 
 const SEGMENTOS = [
   "MEI",
@@ -112,11 +115,18 @@ function dataCurta(d: Date) {
 
 export default async function Home() {
   // Puxa as últimas notícias e os serviços cadastrados no banco de dados
-  const [ultimasNoticias, servicos, indicadores] = await Promise.all([
+  const [ultimasNoticias, servicos, indicadores, clientesAtivos] = await Promise.all([
     prisma.noticia.findMany({ orderBy: { data_publicacao: 'desc' }, take: 4 }),
     prisma.servico.findMany({ where: { ativo: true }, orderBy: { ordem: 'asc' }, take: 8 }),
     buscarIndicadores(),
+    prisma.cliente.findMany({
+      where: { ativo: true },
+      orderBy: [{ ordem: 'asc' }, { nome: 'asc' }],
+      select: { id: true, nome: true, logo_versao: true, mensagem: true, autor: true, cargo: true },
+    }),
   ]);
+  const clientes = clientesAtivos.map(({ logo_versao, ...c }) => ({ ...c, logo: enderecoLogo(c.id, logo_versao) }));
+  const depoimentos = clientes.flatMap((c) => (c.mensagem ? [{ ...c, mensagem: c.mensagem }] : []));
   const [destaque, ...demaisNoticias] = ultimasNoticias;
 
   return (
@@ -408,7 +418,26 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* ============ 6. Notícias ============ */}
+        {/* ============ 6. Clientes (cadastrados no painel; sem cadastro, não aparece) ============ */}
+        {depoimentos.length > 0 && (
+          <section id="clientes" className="py-24 lg:py-32 px-6 md:px-10 bg-papel overflow-hidden">
+            <div className="max-w-7xl mx-auto grid lg:grid-cols-[1fr_1.15fr] gap-14 lg:gap-20 items-center">
+              <Revelar>
+                <TituloSecao
+                  etiqueta="Nossos clientes"
+                  titulo={<>Quem confia na NZD <span className="italic text-ouro-600">conta a experiência.</span></>}
+                  texto="A palavra das empresas que têm a nossa equipe ao lado no dia a dia."
+                />
+              </Revelar>
+              <Revelar atraso={120} className="min-w-0">
+                <CarrosselDepoimentos depoimentos={depoimentos} />
+              </Revelar>
+            </div>
+          </section>
+        )}
+        {clientes.length > 0 && <FaixaClientes clientes={clientes} />}
+
+        {/* ============ 7. Notícias ============ */}
         <section id="conteudos" className="py-24 lg:py-32 px-6 md:px-10 bg-papel">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -473,7 +502,7 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* ============ 7. Área do cliente ============ */}
+        {/* ============ 8. Área do cliente ============ */}
         <section className="px-6 md:px-10 bg-papel pb-4">
           <Revelar className="max-w-7xl mx-auto">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 rounded-3xl bg-white ring-1 ring-verde-900/5 p-8 md:px-12">

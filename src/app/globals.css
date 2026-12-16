@@ -110,6 +110,12 @@ body {
   animation: faixa-rolando 40s linear infinite;
 }
 
+/* Faixa de logos dos clientes: some nas pontas e pausa com o mouse em cima */
+.faixa-clientes {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.faixa-clientes:hover .faixa-rolando { animation-play-state: paused; }
+
 @keyframes flutuar {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
@@ -162,6 +168,11 @@ body {
     animation: none;
   }
   .linha-grafico { stroke-dasharray: none; }
+  /* Sem animação, os logos ficam parados e centralizados, cada um uma vez só */
+  .faixa-clientes { mask-image: none; }
+  .faixa-clientes .faixa-rolando { width: auto; justify-content: center; }
+  .faixa-clientes ul { flex-shrink: 1; flex-wrap: wrap; justify-content: center; row-gap: 1.5rem; }
+  .faixa-clientes [aria-hidden="true"] { display: none; }
 }
 
 @media (scripting: none) {

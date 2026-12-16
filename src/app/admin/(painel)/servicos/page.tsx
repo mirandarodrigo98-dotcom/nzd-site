@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { PlusCircle, Pencil } from "lucide-react";
-import { BotaoExcluirServico } from "@/components/admin/BotaoExcluirServico";
+import { BotaoExcluir } from "@/components/admin/BotaoExcluir";
+import { excluirServico } from "@/app/admin/actions";
 
 export default async function AdminServicos() {
   await requireAdmin();
@@ -54,7 +55,7 @@ export default async function AdminServicos() {
                       <Link href={`/admin/servicos/${servico.id}`} className="p-2 text-blue-600 hover:bg-blue-50 rounded-md transition-colors" title="Editar" aria-label={`Editar ${servico.titulo}`}>
                         <Pencil className="w-4 h-4" />
                       </Link>
-                      <BotaoExcluirServico id={servico.id} titulo={servico.titulo} />
+                      <BotaoExcluir id={servico.id} titulo={servico.titulo} excluir={excluirServico} />
                     </div>
                   </td>
                 </tr>

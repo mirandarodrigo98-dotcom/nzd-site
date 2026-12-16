@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, LayoutDashboard, Newspaper } from "lucide-react";
+import { Briefcase, Handshake, LayoutDashboard, Newspaper } from "lucide-react";
 
 const itens = [
   { href: "/admin", rotulo: "Dashboard", Icone: LayoutDashboard },
   { href: "/admin/servicos", rotulo: "Serviços", Icone: Briefcase },
+  { href: "/admin/clientes", rotulo: "Clientes", Icone: Handshake },
   { href: "/admin/noticias", rotulo: "Notícias (Robô)", Icone: Newspaper },
 ];
 
