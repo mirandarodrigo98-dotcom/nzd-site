@@ -101,7 +101,6 @@ export async function salvarCliente(_anterior: EstadoCliente, formData: FormData
   const mensagem = String(formData.get("mensagem") ?? "").trim() || null;
   const autor = String(formData.get("autor") ?? "").trim() || null;
   const cargo = String(formData.get("cargo") ?? "").trim() || null;
-  const ordem = Number.parseInt(String(formData.get("ordem") ?? "0"), 10);
   const ativo = formData.get("ativo") === "on";
   const arquivo = formData.get("logo");
 
@@ -111,7 +110,6 @@ export async function salvarCliente(_anterior: EstadoCliente, formData: FormData
   if (mensagem && !autor) return { erro: "Informe o nome de quem deu o depoimento." };
   if (autor && autor.length > 80) return { erro: "O nome da pessoa deve ter no máximo 80 caracteres." };
   if (cargo && cargo.length > 80) return { erro: "O cargo deve ter no máximo 80 caracteres." };
-  if (!Number.isFinite(ordem) || ordem < 0 || ordem > 999) return { erro: "A ordem deve ser um número entre 0 e 999." };
 
   let logo: { logo: Buffer; logo_tipo: string } | null = null;
   if (arquivo instanceof File && arquivo.size > 0) {
@@ -122,7 +120,7 @@ export async function salvarCliente(_anterior: EstadoCliente, formData: FormData
     logo = { logo: bytes, logo_tipo };
   }
 
-  const dados = { nome, mensagem, autor, cargo, ordem, ativo };
+  const dados = { nome, mensagem, autor, cargo, ativo };
 
   if (id) {
     const existe = await prisma.cliente.findUnique({ where: { id }, select: { id: true } });
@@ -133,12 +131,31 @@ export async function salvarCliente(_anterior: EstadoCliente, formData: FormData
     });
   } else {
     if (!logo) return { erro: "Escolha o logo da empresa." };
-    await prisma.cliente.create({ data: { ...dados, ...logo } });
+    // Entra no fim da lista; a ordem é mudada depois, na tela de clientes
+    const { _max } = await prisma.cliente.aggregate({ _max: { ordem: true } });
+    await prisma.cliente.create({ data: { ...dados, ...logo, ordem: (_max.ordem ?? 0) + 1 } });
   }
 
   revalidatePath("/");
   revalidatePath("/admin/clientes");
   redirect("/admin/clientes");
+}
+
+// Recebe os clientes na ordem em que devem aparecer e numera de 1 em diante
+export async function ordenarClientes(ids: string[]): Promise<void> {
+  await requireAdmin();
+  if (!Array.isArray(ids) || ids.length > 1000 || !ids.every((id) => typeof id === "string")) {
+    throw new Error("Lista de clientes inválida.");
+  }
+
+  await prisma.$executeRaw`
+    UPDATE "clientes" AS c
+    SET "ordem" = v.posicao::int
+    FROM unnest(${ids}::text[]) WITH ORDINALITY AS v(id, posicao)
+    WHERE c."id" = v.id`;
+
+  revalidatePath("/");
+  revalidatePath("/admin/clientes");
 }
 
 export async function excluirCliente(formData: FormData) {

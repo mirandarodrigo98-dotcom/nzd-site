@@ -15,14 +15,13 @@ type Cliente = {
   autor: string | null;
   cargo: string | null;
   ativo: boolean;
-  ordem: number;
 };
 
 const campo =
   "w-full px-4 py-3 rounded-md border border-gray-200 focus:ring-2 focus:ring-nzd-secondary/50 focus:border-nzd-secondary outline-none transition-all text-gray-800";
 const rotulo = "block text-sm font-bold text-nzd-primary mb-2";
 
-export function ClienteForm({ cliente, proximaOrdem = 0 }: { cliente?: Cliente; proximaOrdem?: number }) {
+export function ClienteForm({ cliente }: { cliente?: Cliente }) {
   const [estado, salvar, salvando] = useActionState<EstadoCliente, FormData>(salvarCliente, null);
   const [novoLogo, setNovoLogo] = useState<{ blob: Blob; endereco: string } | null>(null);
   const [preparando, setPreparando] = useState(false);
@@ -118,16 +117,9 @@ export function ClienteForm({ cliente, proximaOrdem = 0 }: { cliente?: Cliente; 
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div>
-          <label htmlFor="ordem" className={rotulo}>Ordem de exibição</label>
-          <input id="ordem" name="ordem" type="number" min={0} max={999} defaultValue={cliente?.ordem ?? proximaOrdem} className={campo} />
-          <p className="text-xs text-gray-500 mt-1">Números menores aparecem primeiro.</p>
-        </div>
-        <div className="flex items-center gap-3 sm:pt-8">
-          <input id="ativo" name="ativo" type="checkbox" defaultChecked={cliente?.ativo ?? true} className="w-5 h-5 accent-nzd-primary" />
-          <label htmlFor="ativo" className="text-sm font-medium text-gray-700">Mostrar na página inicial</label>
-        </div>
+      <div className="flex items-center gap-3">
+        <input id="ativo" name="ativo" type="checkbox" defaultChecked={cliente?.ativo ?? true} className="w-5 h-5 accent-nzd-primary" />
+        <label htmlFor="ativo" className="text-sm font-medium text-gray-700">Mostrar na página inicial</label>
       </div>
 
       {erro && (

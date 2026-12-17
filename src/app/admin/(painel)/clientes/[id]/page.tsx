@@ -12,7 +12,7 @@ export default async function EditarCliente({ params }: { params: Promise<{ id: 
   const { id } = await params;
   const cliente = await prisma.cliente.findUnique({
     where: { id },
-    select: { id: true, nome: true, logo_versao: true, mensagem: true, autor: true, cargo: true, ativo: true, ordem: true },
+    select: { id: true, nome: true, logo_versao: true, mensagem: true, autor: true, cargo: true, ativo: true },
   });
   if (!cliente) notFound();
 
